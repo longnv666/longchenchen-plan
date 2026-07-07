@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; frame-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';"><script>(function(){try{void sessionStorage}catch(e){var n={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperties(window,{localStorage:{value:n,writable:false,configurable:false},sessionStorage:{value:n,writable:false,configurable:false}})}catch(e2){window.localStorage=n;window.sessionStorage=n}}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>龙宸宸的计划表</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background:
+    /* Sun glow at top-right */
+    radial-gradient(ellipse at 85% 8%, rgba(255,220,100,0.5) 0%, transparent 35%),
+    /* Soft green nature base */
+    linear-gradient(170deg, #e8f5e9 0%, #f1f8e9 25%, #e0f7fa 50%, #e8f5e9 75%, #f9fbe7 100%);
+  min-height: 100vh;
+  padding: 10px;
+  color: #2c3e50;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ===== Animated Background ===== */
+.bg-decor {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-bubble {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.18;
+  animation: floatUp linear infinite;
+  filter: blur(1px);
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) rotate(0deg) scale(1); }
+  50%  { transform: translateY(50vh) rotate(180deg) scale(1.1); }
+  100% { transform: translateY(-120px) rotate(360deg) scale(0.9); }
+}
+
+.bg-star {
+  position: absolute;
+  opacity: 0.2;
+  animation: twinkle 3s ease-in-out infinite;
+  filter: blur(0.5px);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 0.28; transform: scale(1.2) rotate(15deg); }
+}
+
+@keyframes glowDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(30px, -20px) scale(1.05); }
+  50% { transform: translate(-15px, 15px) scale(0.95); }
+  75% { transform: translate(20px, 10px) scale(1.02); }
+}
+
+@keyframes sunGlow {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes sunRay {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.7; }
+}
+
+.container {
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Header ===== */
+.header {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 18px 10px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #43a047, #00897b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+}
+
+.header p {
+  font-size: 13px;
+  color: #95a5a6;
+  margin-top: 6px;
+}
+
+/* ===== Floating AI Orb ===== */
+.ai-orb {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a65, #ff5722);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  cursor: grab;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(255,87,34,0.5), 0 0 0 3px rgba(255,255,255,0.15);
+  user-select: none;
+  touch-action: none;
+  transition: box-shadow 0.2s, transform 0.15s;
+  animation: orbPulse 2.5s ease-in-out infinite;
+}
+.ai-orb:hover {
+  box-shadow: 0 6px 28px rgba(255,87,34,0.65), 0 0 0 4px rgba(255,255,255,0.2);
+  transform: scale(1.05);
+}
+.ai-orb.dragging {
+  cursor: grabbing;
+  animation: none;
+  transform: scale(1.1);
+  box-shadow: 0 8px 32px rgba(255,87,34,0.7), 0 0 0 5px rgba(255,255,255,0.25);
+}
+@keyframes orbPulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(255,87,34,0.5), 0 0 0 3px rgba(255,255,255,0.15); }
+  50% { box-shadow: 0 4px 24px rgba(255,87,34,0.65), 0 0 0 5px rgba(255,255,255,0.22); }
+}
+
+/* Notification badge on orb */
+.ai-orb-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e74c3c;
+  border: 2px solid #fff;
+  display: none;
+  animation: badgeBounce 0.4s ease;
+}
+.ai-orb-badge.show { display: block; }
+@keyframes badgeBounce {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Orb tooltip (mini message) */
+.ai-orb-tip {
+  position: absolute;
+  right: 66px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  color: #2c3e50;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  max-width: 200px;
+  white-space: normal;
+}
+.ai-orb-tip::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-left-color: #fff;
+}
+.ai-orb.tip-left .ai-orb-tip { right: auto; left: 66px; }
+.ai-orb.tip-left .ai-orb-tip::after { right: auto; left: -6px; border-left-color: transparent; border-right-color: #fff; }
+.ai-orb-tip.show { opacity: 1; }
+
+/* ===== AI Chat Popup ===== */
+.ai-popup {
+  position: fixed;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: 500px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 18px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.18);
+  z-index: 1001;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.25s ease;
+}
+.ai-popup.open { display: flex; }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.85) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ai-popup-header {
+  background: linear-gradient(135deg, #ff8a65, #ff5722);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.ai-popup-header .orb-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.ai-popup-title { flex: 1; font-size: 14px; font-weight: 700; }
+.ai-popup-title small { font-size: 11px; font-weight: 400; opacity: 0.8; display: block; }
+.ai-popup-close {
+  width: 28px; height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.ai-popup-close:hover { background: rgba(255,255,255,0.35); }
+
+.ai-popup-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background: linear-gradient(180deg, #f8f9ff 0%, #fff 100%);
+  min-height: 200px;
+}
+.ai-popup-body::-webkit-scrollbar { width: 5px; }
+.ai-popup-body::-webkit-scrollbar-thumb { background: #d5dbff; border-radius: 3px; }
+
+.ai-popup-footer {
+  padding: 10px 12px 12px;
+  border-top: 1px solid #f0f0f5;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.ai-popup-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.ai-popup-suggest .s-btn {
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1.5px solid #ffe0d0;
+  border-radius: 12px;
+  background: #fff;
+  color: #ff5722;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+.s-btn:hover { background: #ff5722; color: #fff; border-color: #ff5722; }
+
+.ai-popup-input-row {
+  display: flex;
+  gap: 8px;
+}
+.ai-popup-input {
+  flex: 1;
+  border: 2px solid #e8ecff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border 0.2s;
+  font-family: inherit;
+}
+.ai-popup-input:focus { border-color: #ff8a65; }
+.ai-popup-send {
+  border: none;
+  background: linear-gradient(135deg, #ff8a65, #ff5722);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.ai-popup-send:hover { opacity: 0.9; }
+.ai-popup-send:disabled { opacity: 0.5; cursor: default; }
+
+/* ===== Date Navigation ===== */
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+  color: #43a047;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-btn:hover { background: #43a047; color: #fff; }
+
+.date-display {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  min-width: 180px;
+  text-align: center;
+}
+
+.date-display .weekday {
+  font-size: 13px;
+  font-weight: 600;
+  color: #95a5a6;
+  margin-top: 2px;
+}
+
+.today-btn {
+  padding: 6px 16px;
+  border: 2px solid #667eea;
+  border-radius: 20px;
+  background: #fff;
+  color: #667eea;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.today-btn:hover { background: #667eea; color: #fff; }
+
+/* ===== Progress ===== */
+.progress-wrap {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.progress-bar {
+  width: 200px;
+  height: 10px;
+  background: #ecf0f1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #27ae60, #2ecc71);
+  border-radius: 6px;
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+.progress-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #27ae60;
+  min-width: 50px;
+}
+
+/* ===== Calendar Toggle ===== */
+.cal-toggle {
+  background: #fff;
+  padding: 8px 0;
+  text-align: center;
+  border-bottom: 1px solid #f0f0f5;
+}
+
+.cal-toggle-btn {
+  border: none;
+  background: none;
+  color: #667eea;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 18px;
+  border-radius: 16px;
+  transition: all 0.2s;
+}
+.cal-toggle-btn:hover { background: #f8f9ff; }
+
+/* ===== Calendar ===== */
+.calendar {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.calendar.open { max-height: 900px; }
+
+.cal-inner {
+  padding: 16px 20px 20px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cal-month {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.cal-arrow {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: #f8f9fa;
+  color: #667eea;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cal-arrow:hover { background: #667eea; color: #fff; }
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #95a5a6;
+  margin-bottom: 6px;
+}
+
+.cal-weekdays .we { color: #e74c3c; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2c3e50;
+  transition: all 0.15s;
+  position: relative;
+  background: #f8f9fa;
+}
+
+.cal-cell:hover { background: #eef0f3; }
+.cal-cell.empty { background: transparent; cursor: default; }
+.cal-cell.today { border: 2px solid #667eea; }
+.cal-cell.selected { background: #667eea; color: #fff; }
+.cal-cell.selected .cal-dot { background: #fff !important; }
+.cal-cell.weekend { color: #e74c3c; }
+.cal-cell.selected.weekend { color: #fff; }
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 3px;
+  background: transparent;
+}
+
+.cal-dot.full { background: #27ae60; }
+.cal-dot.partial { background: #f39c12; }
+.cal-dot.empty-dot { background: #d5d8dc; }
+
+/* ===== Body ===== */
+.body {
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 0 0 18px 18px;
+  padding: 16px 16px 22px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  min-height: 240px;
+}
+
+.day-label {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-label .pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 12px;
+  border-radius: 20px;
+}
+.pill-ball { background: #fdf2e9; color: #e67e22; }
+.pill-noball { background: #eafaf1; color: #27ae60; }
+
+/* ===== Category ===== */
+.category { margin-bottom: 14px; }
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid;
+}
+
+.cat-icon { font-size: 20px; }
+
+.cat-chendu .cat-header { color: #e91e63; border-color: #fce4ec; }
+.cat-yuwen  .cat-header { color: #2980b9; border-color: #d6eaf8; }
+.cat-shuxue .cat-header { color: #27ae60; border-color: #d5f5e3; }
+.cat-yingyu .cat-header { color: #8e44ad; border-color: #ebdef0; }
+.cat-lanqiu .cat-header { color: #e67e22; border-color: #fae5d3; }
+.cat-jiawu  .cat-header { color: #d4a017; border-color: #fcf3cf; }
+.cat-shenghuo .cat-header { color: #34495e; border-color: #d5dbdb; }
+
+/* ===== Checklist ===== */
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  margin: 3px 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+  background: #f8f9fa;
+}
+
+.check-item:hover { background: #eef0f3; }
+.check-item.done { background: #eafaf1; }
+.check-item.done .item-text {
+  text-decoration: line-through;
+  color: #95a5a6;
+}
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2.5px solid #bdc3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  background: #fff;
+}
+
+.check-item.done .checkbox {
+  background: #27ae60;
+  border-color: #27ae60;
+}
+
+.checkbox svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.2s;
+}
+
+.check-item.done .checkbox svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.item-text {
+  font-size: 15px;
+  color: #2c3e50;
+  flex: 1;
+  transition: all 0.2s;
+}
+
+.item-sub { font-size: 12px; color: #95a5a6; }
+
+/* ===== Actions ===== */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-reset { background: #f0f0f5; color: #7f8c8d; }
+.btn-reset:hover { background: #e8e8ee; color: #555; }
+
+.btn-all { background: #eafaf1; color: #27ae60; }
+.btn-all:hover { background: #d5f5e3; }
+
+.btn-clear-all {
+  background: #fdedec;
+  color: #e74c3c;
+  font-size: 12px;
+  padding: 6px 14px;
+}
+.btn-clear-all:hover { background: #fadbd8; }
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  margin-top: 16px;
+  color: rgba(255,255,255,0.7);
+  font-size: 12px;
+}
+
+/* ===== Celebration ===== */
+.celebrate {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+}
+.celebrate.show { display: block; }
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: confettiFall 2.5s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== Energy Bar ===== */
+.energy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.energy-item { text-align: center; }
+.energy-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: #e65100;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+}
+.energy-label { font-size: 11px; color: #95a5a6; }
+.energy-divider { width: 1px; height: 28px; background: #d5d8dc; }
+
+/* ===== Lottery Section ===== */
+.lottery-section {
+  margin-top: 16px;
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 18px;
+  padding: 16px 16px 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.lottery-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #43a047;
+  text-align: center;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.lottery-subtitle {
+  font-size: 12px;
+  color: #95a5a6;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* Exchange button */
+.exchange-btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffa726, #ef6c00);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px rgba(239,108,0,0.3);
+}
+.exchange-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.exchange-btn:active { transform: scale(0.96); }
+.exchange-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 6-card draw grid */
+.draw-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 300px;
+  margin: 0 auto 14px;
+}
+.draw-cell {
+  perspective: 500px;
+  aspect-ratio: 5/7;
+  position: relative;
+}
+.draw-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+  cursor: pointer;
+}
+.draw-card.flipped { transform: rotateY(180deg); }
+.draw-card.flipping { pointer-events: none; }
+.draw-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+.draw-front {
+  background: linear-gradient(135deg, #ffa726, #ef6c00, #e65100);
+}
+.draw-front .draw-icon { font-size: 1.6rem; margin-bottom: 3px; }
+.draw-front .draw-text { font-size: 0.62rem; font-weight: bold; }
+.draw-front .draw-sub { font-size: 0.5rem; opacity: 0.8; margin-top: 2px; }
+.draw-back { transform: rotateY(180deg); }
+.draw-back .card-emoji { font-size: 1.6rem; margin-bottom: 3px; }
+.draw-back .card-name { font-size: 0.62rem; font-weight: bold; }
+.draw-back .card-rarity { font-size: 0.5rem; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.3); margin-top: 2px; }
+.draw-back .card-energy { font-size: 0.5rem; margin-top: 2px; opacity: 0.9; }
+
+/* Rarity backgrounds */
+.rarity-ssr { background: linear-gradient(145deg, #FF1744, #D50000, #B71C1C) !important; box-shadow: 0 4px 16px rgba(229,57,53,0.5) !important; }
+.rarity-sr { background: linear-gradient(145deg, #2979FF, #1565C0, #0D47A1) !important; box-shadow: 0 4px 14px rgba(41,121,255,0.4) !important; }
+.rarity-r { background: linear-gradient(145deg, #FFAB91, #FF8A65, #E64A19) !important; box-shadow: 0 3px 10px rgba(255,138,101,0.3) !important; }
+.rarity-limited { background: linear-gradient(145deg, #FFD700, #FFA500, #FF8C00) !important; box-shadow: 0 4px 16px rgba(255,165,0,0.5) !important; }
+
+/* SSR shimmer effect */
+.rarity-ssr::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%; width: 200%; height: 200%;
+  background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.12), transparent, transparent);
+  animation: cardRotate 4s linear infinite;
+  pointer-events: none;
+}
+@keyframes cardRotate { to { transform: rotate(360deg); } }
+
+/* Draw info */
+.draw-info {
+  text-align: center;
+  font-size: 12px;
+  color: #95a5a6;
+  margin-top: 6px;
+}
+.draw-info .draw-chances {
+  font-size: 14px;
+  font-weight: 800;
+  color: #e65100;
+}
+
+/* Collection */
+.collection-section {
+  margin-top: 14px;
+}
+.collection-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #43a047;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.coll-card {
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  color: #fff;
+  font-size: 10px;
+  position: relative;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.coll-card .coll-emoji { font-size: 1.3rem; }
+.coll-card .coll-name { font-size: 0.55rem; margin-top: 2px; font-weight: 600; }
+.coll-card .coll-count {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.55rem;
+  background: rgba(0,0,0,0.3);
+  padding: 1px 5px;
+  border-radius: 8px;
+}
+.coll-card.locked {
+  background: #e0e0e0 !important;
+  color: #bbb;
+  filter: grayscale(0.8);
+}
+.coll-card.locked .coll-emoji { font-size: 1rem; opacity: 0.4; }
+
+/* Draw history */
+.draw-history {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #95a5a6;
+  max-height: 80px;
+  overflow-y: auto;
+}
+.draw-history-item {
+  padding: 3px 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.draw-history-item:last-child { border-bottom: none; }
+
+/* Energy gain animation */
+.energy-gain {
+  position: fixed;
+  font-size: 20px;
+  font-weight: 900;
+  color: #e65100;
+  pointer-events: none;
+  z-index: 9998;
+  animation: energyFloat 1.2s ease-out forwards;
+}
+@keyframes energyFloat {
+  0% { opacity: 1; transform: translateY(0) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+}
+
+/* Draw result modal */
+.draw-modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s;
+}
+.draw-modal.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.draw-modal-content {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 300px;
+  animation: modalBounce 0.5s ease;
+}
+@keyframes modalBounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.draw-modal-emoji { font-size: 3.5rem; margin-bottom: 8px; }
+.draw-modal-name { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+.draw-modal-rarity { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.draw-modal-desc { font-size: 13px; color: #95a5a6; margin-bottom: 6px; }
+.draw-modal-energy { font-size: 16px; font-weight: 800; color: #e65100; margin-bottom: 16px; }
+.draw-modal-btn {
+  padding: 10px 32px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #43a047, #00897b);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.draw-modal-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+@media (max-width: 500px) {
+  .header h1 { font-size: 20px; }
+  .body { padding: 14px 14px 20px; }
+  .item-text { font-size: 13px; }
+  .check-item { padding: 6px 9px; }
+  .progress-bar { width: 130px; }
+  .date-display { font-size: 15px; min-width: 130px; }
+  .cal-cell { font-size: 13px; }
+  .container { max-width: 100%; }
+  .draw-grid { max-width: 100%; }
+  .collection-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Animated Background ===== -->
+<div class="bg-decor" id="bgDecor"></div>
+
+<!-- ===== Celebration Overlay ===== -->
+<div class="celebrate" id="celebrate"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>龙宸宸的计划表</h1>
+    <p>选日期 · 完成一项打一个勾 ✅</p>
+
+    <div class="date-nav">
+      <button class="nav-btn" onclick="changeDay(-1)">‹</button>
+      <div class="date-display" id="dateDisplay"></div>
+      <button class="nav-btn" onclick="changeDay(1)">›</button>
+    </div>
+
+    <div style="margin-top:8px">
+      <button class="today-btn" onclick="goToday()">📍 回到今天</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0/0</div>
+    </div>
+
+    <!-- Energy Bar -->
+    <div class="energy-bar">
+      <div class="energy-item">
+        <div class="energy-value" id="totalEnergyDisplay">⚡ 0</div>
+        <div class="energy-label">总能量</div>
+      </div>
+      <div class="energy-divider"></div>
+      <div class="energy-item">
+        <div class="energy-value" id="drawChancesDisplay" style="color:#ef6c00">🎴 0</div>
+        <div class="energy-label">抽卡次数</div>
+      </div>
+      <div class="energy-divider"></div>
+      <div class="energy-item">
+        <div class="energy-value" id="todayEnergyDisplay" style="color:#43a047">🔥 0</div>
+        <div class="energy-label">今日获得</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal-toggle">
+    <button class="cal-toggle-btn" id="calToggleBtn" onclick="toggleCalendar()">📅 打开日历</button>
+  </div>
+
+  <div class="calendar" id="calendar">
+    <div class="cal-inner">
+      <div class="cal-header">
+        <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="calMonth"></div>
+        <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <div class="we">日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="we">六</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <div class="body" id="body"></div>
+
+  <div class="actions">
+    <button class="btn btn-reset" onclick="resetDay()">🔄 重置当天</button>
+    <button class="btn btn-all" onclick="checkAll()">✅ 全部完成</button>
+  </div>
+
+  <!-- ===== Lottery Section ===== -->
+  <div class="lottery-section">
+    <div class="lottery-title">🎴 抽卡乐园</div>
+    <div class="lottery-subtitle">完成任务攒能量，兑换抽卡机会！</div>
+
+    <button class="exchange-btn" id="exchangeBtn" onclick="exchangeDraw()">⚡ 消耗 1500 能量 → 兑换 1 次抽卡</button>
+
+    <div class="draw-grid" id="drawGrid"></div>
+
+    <div class="draw-info">
+      剩余抽卡次数：<span class="draw-chances" id="drawChancesText">0</span> 次
+    </div>
+
+    <!-- Collection -->
+    <div class="collection-section">
+      <div class="collection-title">🏆 我的收藏</div>
+      <div class="collection-grid" id="collectionGrid"></div>
+    </div>
+
+    <!-- Draw History -->
+    <div class="draw-history" id="drawHistory"></div>
+  </div>
+
+  <!-- Draw Result Modal -->
+  <div class="draw-modal" id="drawModal" onclick="closeDrawModal()">
+    <div class="draw-modal-content" onclick="event.stopPropagation()">
+      <div class="draw-modal-emoji" id="modalEmoji">🎴</div>
+      <div class="draw-modal-name" id="modalName">卡牌名称</div>
+      <div class="draw-modal-rarity" id="modalRarity">稀有度</div>
+      <div class="draw-modal-desc" id="modalDesc">描述</div>
+      <div class="draw-modal-energy" id="modalEnergy">⚡ 0 能量</div>
+      <button class="draw-modal-btn" onclick="closeDrawModal()">太棒了！🎉</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    9:45 洗漱 · 看书 · 睡觉 🌙
+    <br><button class="btn btn-clear-all" style="margin-top:10px" onclick="clearAllData()">🗑️ 清除所有记录</button>
+  </div>
+</div>
+
+<!-- ===== Floating AI Orb ===== -->
+<div class="ai-orb" id="aiOrb" style="right:20px; top:20px;">
+  <span>🦞</span>
+  <div class="ai-orb-badge" id="aiOrbBadge"></div>
+  <div class="ai-orb-tip" id="aiOrbTip"></div>
+</div>
+
+<!-- ===== AI Chat Popup ===== -->
+<div class="ai-popup" id="aiPopup">
+  <div class="ai-popup-header">
+    <div class="orb-icon">🦞</div>
+    <div class="ai-popup-title">宸宸小助手 <small>你的 AI 学习伙伴</small></div>
+    <button class="ai-popup-close" onclick="closeAIPopup()">✕</button>
+  </div>
+  <div class="ai-popup-body" id="aiPopupBody"></div>
+  <div class="ai-popup-footer">
+    <div class="ai-popup-suggest">
+      <button class="s-btn" onclick="popupQuickAsk('能量和抽卡怎么玩？')">🎴 抽卡说明</button>
+      <button class="s-btn" onclick="popupQuickAsk('怎么背课文更快？')">背课文</button>
+      <button class="s-btn" onclick="popupQuickAsk('阅读理解怎么做？')">阅读理解</button>
+      <button class="s-btn" onclick="popupQuickAsk('数学思维导图怎么画？')">思维导图</button>
+      <button class="s-btn" onclick="popupQuickAsk('写作有什么技巧？')">写作技巧</button>
+      <button class="s-btn" onclick="popupQuickAsk('怎么和豆包一起看书？')">豆包看书</button>
+      <button class="s-btn" onclick="popupQuickAsk('练字有什么好方法？')">练字方法</button>
+      <button class="s-btn" onclick="popupQuickAsk('给我讲个笑话吧')">讲个笑话</button>
+    </div>
+    <div class="ai-popup-input-row">
+      <input type="text" class="ai-popup-input" id="aiPopupInput" placeholder="输入问题..." onkeydown="if(event.key==='Enter')popupSend()">
+      <button class="ai-popup-send" id="aiPopupSend" onclick="popupSend()">发送</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Background Decorations =====
+function initBackground() {
+  var decor = document.getElementById("bgDecor");
+
+  // === Sun at top-right ===
+  var sun = document.createElement("div");
+  sun.style.cssText = "position:fixed;width:120px;height:120px;" +
+    "top:18px;right:60px;z-index:0;pointer-events:none;" +
+    "background:radial-gradient(circle,#fff9c4 0%,#ffee58 40%,rgba(255,238,88,0) 70%);" +
+    "border-radius:50%;animation:sunGlow 4s ease-in-out infinite;";
+  decor.appendChild(sun);
+  // Sun rays
+  for (var r = 0; r < 8; r++) {
+    var ray = document.createElement("div");
+    var angle = r * 45;
+    ray.style.cssText = "position:fixed;width:60px;height:4px;" +
+      "top:70px;right:105px;z-index:0;pointer-events:none;" +
+      "background:linear-gradient(90deg,rgba(255,238,88,0.5),transparent);" +
+      "border-radius:2px;transform-origin:right center;" +
+      "transform:rotate(" + angle + "deg);animation:sunRay 3s ease-in-out infinite alternate;";
+    if (r % 2 === 0) ray.style.animationDelay = "0.8s";
+    decor.appendChild(ray);
+  }
+
+  // === Floating leaves / bubbles - green nature theme ===
+  var bubbleColors = [
+    "rgba(129,199,132,0.55)",  // green
+    "rgba(100,221,180,0.5)",  // mint
+    "rgba(174,213,129,0.5)",  // light green
+    "rgba(200,230,150,0.45)", // lime
+    "rgba(120,220,200,0.45)", // teal-ish
+    "rgba(255,245,157,0.45)", // light yellow
+    "rgba(255,224,178,0.4)", // peach
+    "rgba(187,222,251,0.45)", // light blue
+  ];
+  var natureEmojis = ["🌿","🍃","🌱","🌸","🌼","🌻","🦋","🐝","🐞","💐","🌵","🍀"];
+
+  // Many bubbles - 25 of them
+  for (var i = 0; i < 25; i++) {
+    var b = document.createElement("div");
+    b.className = "bg-bubble";
+    var size = 20 + Math.random() * 70;
+    b.style.width = size + "px";
+    b.style.height = size + "px";
+    b.style.left = Math.random() * 100 + "%";
+    b.style.background = bubbleColors[Math.floor(Math.random()*bubbleColors.length)];
+    b.style.animationDuration = (14 + Math.random()*22) + "s";
+    b.style.animationDelay = (Math.random()*20) + "s";
+    decor.appendChild(b);
+  }
+  // Nature emoji decorations - 15 of them
+  for (var i = 0; i < 15; i++) {
+    var s = document.createElement("div");
+    s.className = "bg-star";
+    s.textContent = natureEmojis[Math.floor(Math.random()*natureEmojis.length)];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDelay = (Math.random()*5) + "s";
+    s.style.fontSize = (13 + Math.random()*17) + "px";
+    decor.appendChild(s);
+  }
+
+  // === Soft glowing orbs ===
+  var glow = document.createElement("div");
+  glow.style.cssText = "position:fixed;width:300px;height:300px;border-radius:50%;" +
+    "background:radial-gradient(circle,rgba(200,230,180,0.3) 0%,transparent 70%);" +
+    "top:15%;left:3%;pointer-events:none;animation:glowDrift 22s ease-in-out infinite;z-index:0;";
+  decor.appendChild(glow);
+  var glow2 = document.createElement("div");
+  glow2.style.cssText = "position:fixed;width:260px;height:260px;border-radius:50%;" +
+    "background:radial-gradient(circle,rgba(150,220,200,0.25) 0%,transparent 70%);" +
+    "bottom:5%;right:5%;pointer-events:none;animation:glowDrift 28s ease-in-out infinite reverse;z-index:0;";
+  decor.appendChild(glow2);
+}
+
+// ===== Task definitions =====
+var commonTasks = [
+  { cat:"cat-chendu", catIcon:"🌅", catName:"晨读", items:[
+    { text:"三上语文背诵内容", sub:"" },
+    { text:"字词并组词写下来", sub:"" },
+    { text:"英语牛津树 1a", sub:"" },
+  ]},
+  { cat:"cat-yuwen", catIcon:"📚", catName:"语文", items:[
+    { text:"练字", sub:"一天一页" },
+    { text:"阅读理解 + 看阅读视频", sub:"孔老师题目，一天一篇" },
+    { text:"看书", sub:"与豆包互动提问，最后提思辨性问题" },
+    { text:"写作", sub:"一周一篇" },
+  ]},
+  { cat:"cat-shuxue", catIcon:"🔢", catName:"数学", items:[
+    { text:"看视频做思维导图", sub:"一周三课" },
+    { text:"讲知识点小课堂", sub:"" },
+    { text:"做习题核对答案", sub:"" },
+    { text:"错题讲小课堂", sub:"" },
+    { text:"学校数学", sub:"每天一页" },
+  ]},
+  { cat:"cat-yingyu", catIcon:"📖", catName:"英语", items:[
+    { text:"Raz 阅读", sub:"每天三本" },
+    { text:"牛津树", sub:"每天三课" },
+    { text:"Tiddy 口语", sub:"每天一课" },
+    { text:"多听音频", sub:"" },
+  ]},
+];
+
+var basketballTask = {
+  cat:"cat-lanqiu", catIcon:"🏀", catName:"篮球",
+  items:[ { text:"篮球训练", sub:"周一~周五 9:00~10:30" } ]
+};
+
+var houseTasks = {
+  cat:"cat-jiawu", catIcon:"🧹", catName:"家务",
+  items:[
+    { text:"个人家务", sub:"整理自己的房间、书桌" },
+    { text:"共同家务", sub:"和爸爸妈妈一起做" },
+  ]
+};
+
+var lifeTask = {
+  cat:"cat-shenghuo", catIcon:"🌙", catName:"生活",
+  items:[ { text:"洗漱、看书、睡觉", sub:"9:45 前完成" } ]
+};
+
+// ===== Date helpers =====
+function dateKey(d) {
+  var y = d.getFullYear();
+  var m = String(d.getMonth()+1).padStart(2,"0");
+  var day = String(d.getDate()).padStart(2,"0");
+  return y + "-" + m + "-" + day;
+}
+
+function isSameDate(a, b) {
+  return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+}
+
+function getWeekdayLabel(d) {
+  return ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+}
+
+function getTasksForDate(d) {
+  var day = d.getDay(); // 0=周日, 1=周一, ..., 6=周六
+  var isWeekend = (day === 0 || day === 6);
+  if (isWeekend) {
+    return commonTasks.concat([houseTasks, lifeTask]);
+  }
+  return commonTasks.concat([basketballTask, houseTasks, lifeTask]);
+}
+
+function isNoBallDay(d) {
+  var day = d.getDay();
+  return day === 0 || day === 6; // 周末无篮球
+}
+
+// ===== State =====
+var checkState = {};
+var selectedDate = new Date();
+var calMonth = new Date();
+var calOpen = false;
+
+function loadState() {
+  try {
+    var saved = localStorage.getItem("longchenchen_checklist_v3");
+    if (saved) checkState = JSON.parse(saved);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("longchenchen_checklist_v3", JSON.stringify(checkState));
+  } catch(e) {}
+}
+
+function getItemKey(catIdx, itemIdx) { return catIdx + "-" + itemIdx; }
+
+function isChecked(dateStr, catIdx, itemIdx) {
+  var state = checkState[dateStr];
+  if (!state) return false;
+  return !!state[getItemKey(catIdx, itemIdx)];
+}
+
+// ===== Navigation =====
+function changeDay(delta) {
+  selectedDate = new Date(selectedDate);
+  selectedDate.setDate(selectedDate.getDate() + delta);
+  calMonth = new Date(selectedDate);
+  renderAll();
+  updateOrbTip();
+}
+
+function goToday() {
+  selectedDate = new Date();
+  calMonth = new Date();
+  renderAll();
+  updateOrbTip();
+}
+
+function selectDate(d) {
+  selectedDate = new Date(d);
+  renderAll();
+  updateOrbTip();
+}
+
+// ===== Calendar =====
+function toggleCalendar() {
+  calOpen = !calOpen;
+  document.getElementById("calendar").classList.toggle("open", calOpen);
+  document.getElementById("calToggleBtn").innerHTML = calOpen ? "📅 收起日历" : "📅 打开日历";
+}
+
+function changeMonth(delta) {
+  calMonth = new Date(calMonth);
+  calMonth.setMonth(calMonth.getMonth() + delta);
+  renderCalendar();
+}
+
+function getDayProgress(dateStr) {
+  var state = checkState[dateStr];
+  if (!state) return { done:0, total:0, pct:0 };
+  var d = new Date(dateStr);
+  var tasks = getTasksForDate(d);
+  var total = 0, done = 0;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      total++;
+      if (state[getItemKey(ci,ii)]) done++;
+    }
+  }
+  return { done: done, total: total, pct: total ? done/total : 0 };
+}
+
+function renderCalendar() {
+  var year = calMonth.getFullYear();
+  var month = calMonth.getMonth();
+  var monthNames = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+  document.getElementById("calMonth").innerText = year + "年 " + monthNames[month];
+  var firstDay = new Date(year, month, 1);
+  var lastDay = new Date(year, month + 1, 0);
+  var startWeekday = firstDay.getDay();
+  var daysInMonth = lastDay.getDate();
+  var today = new Date();
+  var html = "";
+  for (var i = 0; i < startWeekday; i++) {
+    html += '<div class="cal-cell empty"></div>';
+  }
+  for (var d = 1; d <= daysInMonth; d++) {
+    var cellDate = new Date(year, month, d);
+    var dk = dateKey(cellDate);
+    var isToday = isSameDate(cellDate, today);
+    var isSelected = isSameDate(cellDate, selectedDate);
+    var isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+    var prog = getDayProgress(dk);
+    var dotClass = "cal-dot";
+    if (prog.total > 0) {
+      if (prog.pct >= 1) dotClass += " full";
+      else if (prog.pct > 0) dotClass += " partial";
+      else dotClass += " empty-dot";
+    }
+    var classes = "cal-cell";
+    if (isToday) classes += " today";
+    if (isSelected) classes += " selected";
+    if (isWeekend) classes += " weekend";
+    html += '<div class="' + classes + '" onclick="selectDate(new Date(' + year + ',' + month + ',' + d + '))">' +
+      '<span>' + d + '</span>' +
+      '<div class="' + dotClass + '"></div>' +
+      '</div>';
+  }
+  document.getElementById("calGrid").innerHTML = html;
+}
+
+// ===== Body / Checklist =====
+function renderBody() {
+  var dk = dateKey(selectedDate);
+  var tasks = getTasksForDate(selectedDate);
+  var noBall = isNoBallDay(selectedDate);
+  var today = new Date();
+  var isToday = isSameDate(selectedDate, today);
+  var isPast = selectedDate < today && !isToday;
+  var isFuture = selectedDate > today && !isToday;
+  var label = "";
+  if (isToday) label = "（今天）";
+  else if (isPast) label = "（已过）";
+  else if (isFuture) label = "（未来）";
+
+  var html = '<div class="day-label">' +
+    getWeekdayLabel(selectedDate) + ' ' + label +
+    '<span class="pill ' + (noBall ? 'pill-noball' : 'pill-ball') + '">' + (noBall ? '无篮球' : '篮球日') + '</span>' +
+    '</div>';
+
+  for (var ci = 0; ci < tasks.length; ci++) {
+    var cat = tasks[ci];
+    html += '<div class="category ' + cat.cat + '">' +
+      '<div class="cat-header"><span class="cat-icon">' + cat.catIcon + '</span> ' + cat.catName + '</div>';
+    for (var ii = 0; ii < cat.items.length; ii++) {
+      var item = cat.items[ii];
+      var done = isChecked(dk, ci, ii);
+      var subHtml = item.sub ? ' <span class="item-sub">· ' + item.sub + '</span>' : '';
+      html += '<div class="check-item ' + (done ? 'done' : '') + '" onclick="toggleItem(' + ci + ',' + ii + ')">' +
+        '<div class="checkbox">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polyline points="20 6 9 17 4 12"></polyline>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="item-text">' + item.text + subHtml + '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+
+  document.getElementById("body").innerHTML = html;
+  updateProgress(tasks, dk);
+}
+
+function updateProgress(tasks, dk) {
+  var total = 0, done = 0;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      total++;
+      if (isChecked(dk, ci, ii)) done++;
+    }
+  }
+  var pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").innerText = done + "/" + total;
+}
+
+function toggleItem(catIdx, itemIdx) {
+  var dk = dateKey(selectedDate);
+  if (!checkState[dk]) checkState[dk] = {};
+  var k = getItemKey(catIdx, itemIdx);
+  checkState[dk][k] = !checkState[dk][k];
+  saveState();
+  renderBody();
+  renderCalendar();
+  var wasChecked = checkState[dk][k];
+  if (wasChecked) {
+    onTaskChecked(catIdx, itemIdx);
+    checkAndAwardEnergy(catIdx, itemIdx);
+  } else {
+    removeEnergyForTask(catIdx, itemIdx);
+  }
+  updateOrbTip();
+}
+
+function onTaskChecked(catIdx, itemIdx) {
+  var dk = dateKey(selectedDate);
+  var tasks = getTasksForDate(selectedDate);
+  var total = 0, done = 0;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      total++;
+      if (isChecked(dk, ci, ii)) done++;
+    }
+  }
+  if (done === total) {
+    triggerCelebration();
+    popupAddMsg("ai", "🎉 太棒了龙宸宸！今天的任务全部完成啦！你是超级棒的小孩！继续保持哦～🌟");
+    showOrbTip("🎉 全部完成！太棒了！", 4000);
+  } else if (done === Math.ceil(total/2)) {
+    popupAddMsg("ai", "👍 已经完成一半啦！继续加油，胜利就在前方！");
+    showOrbTip("👍 过半啦！继续加油！", 3000);
+  } else {
+    var encouragements = ["做得好！","继续加油！","你真棒！","又完成一项啦！","保持这个节奏！","为你点赞！👍"];
+    if (Math.random() < 0.3) {
+      var msg = encouragements[Math.floor(Math.random()*encouragements.length)];
+      popupAddMsg("ai", msg);
+      showOrbTip(msg, 2500);
+    }
+  }
+}
+
+function resetDay() {
+  var dk = dateKey(selectedDate);
+  // Remove energy for all checked tasks
+  var tasks = getTasksForDate(selectedDate);
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      if (isChecked(dk, ci, ii)) {
+        removeEnergyForTask(ci, ii);
+      }
+    }
+  }
+  checkState[dk] = {};
+  saveState();
+  renderBody();
+  renderCalendar();
+  renderEnergyBar();
+  updateOrbTip();
+}
+
+function checkAll() {
+  var dk = dateKey(selectedDate);
+  var tasks = getTasksForDate(selectedDate);
+  checkState[dk] = {};
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      checkState[dk][getItemKey(ci,ii)] = true;
+      // Award energy if not already awarded
+      checkAndAwardEnergy(ci, ii);
+    }
+  }
+  saveState();
+  renderBody();
+  renderCalendar();
+  renderEnergyBar();
+  triggerCelebration();
+  updateOrbTip();
+}
+
+function clearAllData() {
+  if (confirm("确定要清除所有日期的打勾记录吗？此操作不可撤销。")) {
+    checkState = {};
+    saveState();
+    energyAwarded = {};
+    saveEnergyAwarded();
+    renderAll();
+    renderEnergyBar();
+    updateOrbTip();
+  }
+}
+
+// ===== Celebration =====
+function triggerCelebration() {
+  var overlay = document.getElementById("celebrate");
+  overlay.innerHTML = "";
+  var colors = ["#e74c3c","#f39c12","#f1c40f","#27ae60","#3498db","#9b59b6","#e91e63","#1abc9c"];
+  var shapes = ["🎉","⭐","🌟","✨","🎊","💫"];
+  for (var i = 0; i < 50; i++) {
+    var c = document.createElement("div");
+    c.style.position = "absolute";
+    c.style.left = Math.random()*100 + "%";
+    c.style.fontSize = (18 + Math.random()*16) + "px";
+    c.textContent = shapes[Math.floor(Math.random()*shapes.length)];
+    c.style.animation = "confettiFall 2.5s ease-in forwards";
+    c.style.animationDelay = Math.random()*0.5 + "s";
+    overlay.appendChild(c);
+  }
+  overlay.classList.add("show");
+  setTimeout(function() { overlay.classList.remove("show"); }, 3000);
+}
+
+// ===== AI Orb: drag + click + popup =====
+var orb = document.getElementById("aiOrb");
+var popup = document.getElementById("aiPopup");
+var popupBody = document.getElementById("aiPopupBody");
+var popupInput = document.getElementById("aiPopupInput");
+var popupSend = document.getElementById("aiPopupSend");
+var orbBadge = document.getElementById("aiOrbBadge");
+var orbTip = document.getElementById("aiOrbTip");
+var aiMessages = [];
+var popupOpen = false;
+var hasNewMsg = false;
+
+// --- Drag logic ---
+var dragging = false;
+var dragMoved = false;
+var startX = 0, startY = 0;
+var orbX = 0, orbY = 0;
+
+function initOrbPosition() {
+  // Default: top-right corner
+  orb.style.right = "auto";
+  orb.style.left = (window.innerWidth - 76) + "px";
+  orb.style.top = "20px";
+}
+
+function onOrbPointerDown(e) {
+  e.preventDefault();
+  dragging = true;
+  dragMoved = false;
+  var rect = orb.getBoundingClientRect();
+  startX = e.clientX;
+  startY = e.clientY;
+  orbX = rect.left;
+  orbY = rect.top;
+  orb.classList.add("dragging");
+}
+
+function onPointerMove(e) {
+  if (!dragging) return;
+  var dx = e.clientX - startX;
+  var dy = e.clientY - startY;
+  if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+  var nx = orbX + dx;
+  var ny = orbY + dy;
+  // Clamp within viewport
+  var w = orb.offsetWidth;
+  var h = orb.offsetHeight;
+  nx = Math.max(0, Math.min(window.innerWidth - w, nx));
+  ny = Math.max(0, Math.min(window.innerHeight - h, ny));
+  orb.style.left = nx + "px";
+  orb.style.top = ny + "px";
+  orb.style.right = "auto";
+  // Update tip direction
+  if (nx < window.innerWidth / 2) {
+    orb.classList.add("tip-left");
+  } else {
+    orb.classList.remove("tip-left");
+  }
+}
+
+function onPointerUp(e) {
+  if (!dragging) return;
+  dragging = false;
+  orb.classList.remove("dragging");
+  if (!dragMoved) {
+    // It was a click, not a drag
+    toggleAIPopup();
+  }
+  // Save position
+  try {
+    localStorage.setItem("longchenchen_orb_pos", JSON.stringify({
+      left: orb.style.left,
+      top: orb.style.top
+    }));
+  } catch(e) {}
+}
+
+function loadOrbPosition() {
+  try {
+    var saved = localStorage.getItem("longchenchen_orb_pos");
+    if (saved) {
+      var pos = JSON.parse(saved);
+      orb.style.left = pos.left;
+      orb.style.top = pos.top;
+      orb.style.right = "auto";
+      var nx = parseFloat(pos.left);
+      if (nx < window.innerWidth / 2) orb.classList.add("tip-left");
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+orb.addEventListener("mousedown", onOrbPointerDown);
+document.addEventListener("mousemove", onPointerMove);
+document.addEventListener("mouseup", onPointerUp);
+
+// Touch support
+orb.addEventListener("touchstart", function(e) {
+  var t = e.touches[0];
+  onOrbPointerDown({ preventDefault: function(){}, clientX: t.clientX, clientY: t.clientY });
+}, { passive: false });
+document.addEventListener("touchmove", function(e) {
+  if (!dragging) return;
+  e.preventDefault();
+  var t = e.touches[0];
+  onPointerMove({ clientX: t.clientX, clientY: t.clientY });
+}, { passive: false });
+document.addEventListener("touchend", onPointerUp);
+
+// --- Popup logic ---
+function toggleAIPopup() {
+  if (popupOpen) {
+    closeAIPopup();
+  } else {
+    openAIPopup();
+  }
+}
+
+function openAIPopup() {
+  popupOpen = true;
+  hasNewMsg = false;
+  orbBadge.classList.remove("show");
+  positionPopup();
+  popup.classList.add("open");
+  setTimeout(function() { popupInput.focus(); }, 100);
+}
+
+function closeAIPopup() {
+  popupOpen = false;
+  popup.classList.remove("open");
+}
+
+function positionPopup() {
+  var rect = orb.getBoundingClientRect();
+  var pw = 340;
+  var ph = 520;
+  var margin = 12;
+  var px, py;
+  // If orb is in right half, popup goes to the left
+  if (rect.left + rect.width / 2 > window.innerWidth / 2) {
+    px = rect.left - pw - margin;
+    if (px < 8) px = rect.right + margin;
+  } else {
+    px = rect.right + margin;
+    if (px + pw > window.innerWidth - 8) px = rect.left - pw - margin;
+  }
+  // Vertical: align with orb, but keep within viewport
+  py = rect.top - 20;
+  if (py + ph > window.innerHeight - 8) py = window.innerHeight - ph - 8;
+  if (py < 8) py = 8;
+  popup.style.left = px + "px";
+  popup.style.top = py + "px";
+}
+
+// --- Chat in popup ---
+function renderPopupChat() {
+  var html = "";
+  for (var i = 0; i < aiMessages.length; i++) {
+    var m = aiMessages[i];
+    var cls = m.role === "ai" ? "ai" : "user";
+    var emoji = m.role === "ai" ? "🤖" : "🧒";
+    var bg = m.role === "ai" ? "#667eea" : "#27ae60";
+    html += '<div style="display:flex;gap:8px;margin-bottom:10px;' + (m.role==="user"?"flex-direction:row-reverse;":"") + '">' +
+      '<div style="width:26px;height:26px;border-radius:50%;background:' + bg + ';display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">' + (m.role==="ai"?"🦞":emoji) + '</div>' +
+      '<div style="max-width:75%;padding:7px 13px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-line;' +
+        (m.role==="ai" ? "background:#fff;color:#2c3e50;border:1px solid #e8ecff;border-top-left-radius:4px;" : "background:#27ae60;color:#fff;border-top-right-radius:4px;") +
+      '">' + escapeHtml(m.text) + '</div>' +
+    '</div>';
+  }
+  popupBody.innerHTML = html;
+  popupBody.scrollTop = popupBody.scrollHeight;
+}
+
+function popupAddMsg(role, text) {
+  aiMessages.push({ role: role, text: text });
+  renderPopupChat();
+  if (!popupOpen && role === "ai") {
+    hasNewMsg = true;
+    orbBadge.classList.add("show");
+  }
+}
+
+function popupQuickAsk(q) {
+  popupInput.value = q;
+  popupSend();
+}
+
+function popupSend() {
+  var text = popupInput.value.trim();
+  if (!text) return;
+  popupAddMsg("user", text);
+  popupInput.value = "";
+  popupSend.disabled = true;
+  popupSend.innerText = "...";
+  var delay = 600 + Math.random() * 600;
+  setTimeout(function() {
+    var reply = getAIReply(text);
+    popupAddMsg("ai", reply);
+    popupSend.disabled = false;
+    popupSend.innerText = "发送";
+  }, delay);
+}
+
+// --- Orb tip (mini notification) ---
+function showOrbTip(msg, duration) {
+  orbTip.textContent = msg;
+  orbTip.classList.add("show");
+  setTimeout(function() { orbTip.classList.remove("show"); }, duration || 3000);
+}
+
+// Close popup when clicking outside
+document.addEventListener("click", function(e) {
+  if (!popupOpen) return;
+  if (!popup.contains(e.target) && !orb.contains(e.target)) {
+    closeAIPopup();
+  }
+});
+
+// Reposition on resize
+window.addEventListener("resize", function() {
+  var rect = orb.getBoundingClientRect();
+  if (rect.right > window.innerWidth) {
+    orb.style.left = (window.innerWidth - orb.offsetWidth - 8) + "px";
+  }
+  if (rect.bottom > window.innerHeight) {
+    orb.style.top = (window.innerHeight - orb.offsetHeight - 8) + "px";
+  }
+  if (popupOpen) positionPopup();
+});
+
+// ===== Orb status messages =====
+function updateOrbTip() {
+  var dk = dateKey(selectedDate);
+  var tasks = getTasksForDate(selectedDate);
+  var total = 0, done = 0;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      total++;
+      if (isChecked(dk, ci, ii)) done++;
+    }
+  }
+  var pct = total ? Math.round(done/total*100) : 0;
+  var today = new Date();
+  var isToday = isSameDate(selectedDate, today);
+  var noBall = isNoBallDay(selectedDate);
+  var wd = getWeekdayLabel(selectedDate);
+  var msg = "";
+  if (isToday) {
+    if (done === 0) {
+      msg = "今天" + (noBall ? "无篮球" : "篮球日") + "，" + total + "项任务，加油！💪";
+    } else if (done === total) {
+      msg = "🎉 今天全完成啦！";
+    } else if (pct >= 50) {
+      msg = "进度" + pct + "%，过半啦！";
+    } else {
+      msg = done + "/" + total + "，继续加油！";
+    }
+  } else {
+    if (done === total && total > 0) msg = wd + "全完成！🌟";
+    else if (done > 0) msg = wd + " " + done + "/" + total;
+    else msg = wd + (noBall ? " 无篮球日" : " 篮球日");
+  }
+  showOrbTip(msg, 2000);
+}
+
+function escapeHtml(text) {
+  var div = document.createElement("div");
+  div.appendChild(document.createTextNode(text));
+  return div.innerHTML.replace(/\n/g, "<br>");
+}
+
+// ===== Local AI knowledge base =====
+function getAIReply(question) {
+  var q = question.toLowerCase();
+
+  if (q.indexOf("raz") >= 0) {
+    return "Raz 阅读小建议：\n📖 先看封面猜内容，再开始读\n📖 遇到不认识的词先猜意思，读完再查\n📖 每天三本，坚持就是胜利！\n📖 读完可以用自己的话复述故事";
+  }
+  if (q.indexOf("牛津树") >= 0 || q.indexOf("oxford") >= 0) {
+    return "牛津树阅读技巧：\n📚 跟着音频先听一遍，再自己大声读\n📚 注意故事里角色的语气变化\n📚 每天三课，积少成多！\n📚 读完想想：故事最有趣的地方是什么？";
+  }
+  if (q.indexOf("背单词") >= 0 || q.indexOf("单词") >= 0 || q.indexOf("字词") >= 0 || q.indexOf("组词") >= 0) {
+    return "记字词和组词的好方法：\n1️⃣ 先读准字音，再看笔顺写一遍\n2️⃣ 组词时尽量组自己懂的词\n3️⃣ 每个字造一个句子，印象更深\n4️⃣ 把容易写错的字标出来重点记\n\n晨读时大声读三遍，比默默看效果好十倍！";
+  }
+  if (q.indexOf("背诵") >= 0) {
+    return "背诵课文的小窍门：\n1️⃣ 先理解意思，不懂的先弄明白\n2️⃣ 分段背，一段一段来\n3️⃣ 找关键词串联记忆\n4️⃣ 睡前背一遍，早上起来再复习\n\n背不下来别着急，多读几遍自然就会了！";
+  }
+  if (q.indexOf("思维导图") >= 0 || q.indexOf("导图") >= 0) {
+    return "画数学思维导图的方法：\n1️⃣ 中间写主题（比如分数）\n2️⃣ 画出大分支：概念、运算、应用\n3️⃣ 每个大分支再画小分支\n4️⃣ 用不同颜色区分不同分支\n5️⃣ 画上小图标帮助记忆\n\n看完视频后凭记忆画一遍，再对照补充，效果最好！一周三课，加油！";
+  }
+  if (q.indexOf("练字") >= 0) {
+    return "练字小秘诀：\n✏️ 先观察：看清楚字的结构和比例\n✏️ 后描红：跟着字帖一笔一画描\n✏️ 再临摹：照着样子自己写\n✏️ 最后默写：不看字帖自己写\n\n重点：宁慢勿快！一天一页，坚持一个月就能看到大变化！";
+  }
+  if (q.indexOf("阅读理解") >= 0 || q.indexOf("孔老师") >= 0) {
+    return "做阅读理解的步骤：\n1️⃣ 先读一遍文章，了解大意\n2️⃣ 再读题目，带着问题回文章找答案\n3️⃣ 答案一定要在文章里找到依据\n4️⃣ 注意关键词：为什么、怎样、什么\n\n一天一篇，做完记得对答案，看看哪里想偏了！";
+  }
+  if (q.indexOf("写作") >= 0 || q.indexOf("作文") >= 0) {
+    return "写好作文的小技巧：\n✏️ 先想好写什么，列个小提纲\n✏️ 开头要吸引人——可以用提问、对话或场景\n✏️ 中间写具体，用上好词好句\n✏️ 结尾点题，说出你的感受\n\n一周一篇，写完读给爸爸妈妈听，听听他们的建议！";
+  }
+  if (q.indexOf("看书") >= 0 || q.indexOf("阅读") >= 0 || q.indexOf("豆包") >= 0 || q.indexOf("思辨") >= 0) {
+    return "和豆包一起看书的方法：\n📖 先自己读完一个章节\n📖 跟豆包互相提问：谁？做了什么？为什么？\n📖 一起梳理故事内容和人物关系\n📖 最后让豆包提思辨性问题，比如：\n   「如果你是主角，你会怎么做？」「这个结尾合理吗？」\n\n思辨性问题没有标准答案，大胆说出你的想法！";
+  }
+  if (q.indexOf("讲") >= 0 && (q.indexOf("知识点") >= 0 || q.indexOf("小课堂") >= 0 || q.indexOf("错题") >= 0)) {
+    return "讲小课堂是超强的学习方法（费曼学习法）！\n1️⃣ 先自己弄懂这个知识点\n2️⃣ 假装在教一个不会的同学\n3️⃣ 用自己的话把每一步说清楚\n4️⃣ 讲不清楚的地方，就是你还没完全懂的地方\n\n错题讲小课堂特别重要：把错题重新讲一遍，确保真的搞懂了！讲给爸爸妈妈听吧！";
+  }
+  if (q.indexOf("学校数学") >= 0 || q.indexOf("习题") >= 0) {
+    return "做数学习题的建议：\n🔢 先审题，画出已知条件和问题\n🔢 想清楚用什么方法，再动笔\n🔢 做完一定要核对答案！\n🔢 错的题要讲小课堂，确保搞懂\n\n学校数学每天一页，稳扎稳打最关键！";
+  }
+  if (q.indexOf("篮球") >= 0 || q.indexOf("打球") >= 0) {
+    return "篮球训练小贴士：\n🏀 运球时用手指不用掌心\n🏀 投篮注意手肘正对篮筐\n🏀 多练基本功：运球、传球、上篮\n🏀 周一到周五 9:00~10:30，别迟到哦！\n\n运动前后要拉伸，打完球记得喝水！";
+  }
+  if (q.indexOf("家务") >= 0) {
+    return "做家务也是学习哦！\n🧹 个人家务：整理书桌、叠被子\n🏠 共同家务：帮忙摆碗筷、擦桌子\n\n做家务能锻炼动手能力和责任感，你是懂事的好孩子！";
+  }
+  if (q.indexOf("睡觉") >= 0 || q.indexOf("休息") >= 0) {
+    return "好的睡眠很重要！\n🌙 9:45 前洗漱完毕\n🌙 睡前看会儿书\n🌙 不要玩电子产品\n🌙 小学生每天要睡9-10小时\n\n早睡早起，明天才有精神学习！";
+  }
+  if (q.indexOf("笑话") >= 0 || q.indexOf("开心") >= 0) {
+    var jokes = [
+      "😂 老师：小明，为什么你的数学试卷上写着你爸爸的名字？\n小明：因为分数太低，我怕自己承受不住！",
+      "😂 语文课上，老师问：果然怎么造句？\n小红：我先吃了一个水果，然后又吃了一个，果然吃饱了！",
+      "😂 妈妈：你怎么又在看电视？\n小明：我没有又，我是一次性看够！",
+    ];
+    return jokes[Math.floor(Math.random()*jokes.length)];
+  }
+  if (q.indexOf("tiddy") >= 0 || q.indexOf("口语") >= 0) {
+    return "Tiddy口语练习小建议：\n🗣️ 大声跟读，不要怕读错\n🗣️ 注意模仿语音语调\n🗣️ 每天坚持1课，积少成多！\n🗣️ 多听音频磨耳朵\n\n口语就是练出来的，说得越多越自信！";
+  }
+  if (q.indexOf("晨读") >= 0) {
+    return "晨读是最好的开始！\n🌅 三上语文背诵内容——大声朗读三遍\n🌅 字词并组词——边读边写印象更深\n🌅 英语牛津树 1a——跟音频读，注意发音\n\n早上记忆力最好，抓住黄金时间！";
+  }
+  if (q.indexOf("音频") >= 0 || q.indexOf("听力") >= 0) {
+    return "多听音频的好处：\n👂 磨耳朵——熟悉英语的节奏和语调\n👂 可以在吃饭、做家务时听\n👂 先听懂大意，不用每个词都翻译\n👂 听完试着跟读几句\n\n牛津树和 Raz 都有配套音频，好好利用！";
+  }
+  if (q.indexOf("你好") >= 0 || q.indexOf("嗨") >= 0 || q.indexOf("hi") >= 0) {
+    return "你好呀龙宸宸！😊 我是你的AI学习小助手。你可以问我学习上的问题，也可以让我讲个笑话哦！";
+  }
+  if (q.indexOf("能量") >= 0 || q.indexOf("抽奖") >= 0 || q.indexOf("抽卡") >= 0) {
+    return "能量和抽卡说明：\n⚡ 每完成一项任务 = 100 能量\n⚡ 当天全部完成 = 额外 500 能量奖励\n⚡ 攒够 1500 能量可以兑换 1 次抽卡\n🎴 抽卡有3种稀有度：\n   🔴 SSR 传说级（3%概率）\n   🔵 SR 稀有级（4%概率）\n   🟡 R 普通级（93%概率）\n🌟 还有限定海洋系列卡牌！\n\n加油完成任务攒能量吧！";
+  }
+  if (q.indexOf("谢谢") >= 0 || q.indexOf("感谢") >= 0) {
+    return "不客气！能帮到你我就开心啦～继续加油，你是最棒的！💪🌟";
+  }
+
+  return "这个问题问得好！🤔 你可以试试问我这些：\n• 怎么背课文更快？\n• 阅读理解怎么做？\n• 数学思维导图怎么画？\n• 写作有什么技巧？\n• 怎么和豆包一起看书？\n• 给我讲个笑话吧\n\n或者直接打勾完成任务，看看我会说什么！😄";
+}
+
+// ===== Date display =====
+function renderDateDisplay() {
+  var d = selectedDate;
+  var monthNames = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+  document.getElementById("dateDisplay").innerHTML =
+    d.getFullYear() + "年" + monthNames[d.getMonth()] + d.getDate() + "日" +
+    '<div class="weekday">' + getWeekdayLabel(d) + "</div>";
+}
+
+function renderAll() {
+  renderDateDisplay();
+  renderCalendar();
+  renderBody();
+  renderEnergyBar();
+}
+
+// ===== Energy & Lottery System =====
+var totalEnergy = 0;
+var drawsAvailable = 0;
+var drawHistory = [];
+var collection = {};
+var drawGridCards = [];
+
+// Card pool: SSR (3%), SR (4%), R (93%)
+var CARD_POOL = [
+  // SSR — 传说动物系列（红色系）
+  { id:'ssr1', name:'霸王龙', rarity:'SSR', stars:'⭐⭐⭐', cls:'rarity-ssr', emoji:'🦖', energy:9000, desc:'传说级 · 恐龙之王' },
+  { id:'ssr2', name:'火焰凤凰', rarity:'SSR', stars:'⭐⭐⭐', cls:'rarity-ssr', emoji:'🔥', energy:13000, desc:'传说级 · 浴火重生' },
+  { id:'ssr3', name:'神龙', rarity:'SSR', stars:'⭐⭐⭐', cls:'rarity-ssr', emoji:'🐲', energy:14000, desc:'传说级 · 东方神龙' },
+  { id:'ssr4', name:'独角兽', rarity:'SSR', stars:'⭐⭐⭐', cls:'rarity-ssr', emoji:'🦄', energy:15000, desc:'传说级 · 纯洁之灵' },
+  { id:'ssr5', name:'金色狮子', rarity:'SSR', stars:'⭐⭐⭐', cls:'rarity-ssr', emoji:'🦁', energy:16600, desc:'传说级 · 万兽之王' },
+  // SR — 太空探索系列（蓝色系）
+  { id:'sr1', name:'火箭', rarity:'SR', stars:'⭐⭐', cls:'rarity-sr', emoji:'🚀', energy:3900, desc:'稀有级 · 冲向宇宙' },
+  { id:'sr2', name:'星球', rarity:'SR', stars:'⭐⭐', cls:'rarity-sr', emoji:'🪐', energy:4900, desc:'稀有级 · 神秘星球' },
+  { id:'sr3', name:'宇航员', rarity:'SR', stars:'⭐⭐', cls:'rarity-sr', emoji:'👨‍🚀', energy:6000, desc:'稀有级 · 太空探险家' },
+  { id:'sr4', name:'卫星', rarity:'SR', stars:'⭐⭐', cls:'rarity-sr', emoji:'🛰️', energy:7000, desc:'稀有级 · 环绕地球' },
+  { id:'sr5', name:'流星', rarity:'SR', stars:'⭐⭐', cls:'rarity-sr', emoji:'☄️', energy:8600, desc:'稀有级 · 划过夜空' },
+  // R — 自然精灵系列（肉色系）
+  { id:'r1', name:'小花朵', rarity:'R', stars:'⭐', cls:'rarity-r', emoji:'🌸', energy:200, desc:'普通级 · 春天使者' },
+  { id:'r2', name:'绿叶', rarity:'R', stars:'⭐', cls:'rarity-r', emoji:'🍃', energy:800, desc:'普通级 · 生机盎然' },
+  { id:'r3', name:'蘑菇', rarity:'R', stars:'⭐', cls:'rarity-r', emoji:'🍄', energy:1400, desc:'普通级 · 森林精灵' },
+  { id:'r4', name:'彩虹', rarity:'R', stars:'⭐', cls:'rarity-r', emoji:'🌈', energy:2200, desc:'普通级 · 雨后惊喜' },
+  { id:'r5', name:'小太阳', rarity:'R', stars:'⭐', cls:'rarity-r', emoji:'☀️', energy:3000, desc:'普通级 · 温暖光芒' },
+  // 限定 — 海洋系列（金色系）
+  { id:'lim1', name:'海豚', rarity:'限定', stars:'🌟🌟🌟', cls:'rarity-limited', emoji:'🐬', energy:8888, desc:'限定 · 海洋精灵' },
+  { id:'lim2', name:'鲸鱼', rarity:'限定', stars:'🌟🌟', cls:'rarity-limited', emoji:'🐋', energy:1888, desc:'限定 · 深海巨人' },
+  { id:'lim3', name:'水母', rarity:'限定', stars:'🌟🌟', cls:'rarity-limited', emoji:'🪼', energy:888, desc:'限定 · 发光舞者' },
+];
+
+// Weighted draw: SSR+限定 3%, SR 4%, R 93% (R1/R2 weighted higher)
+function weightedDrawCard() {
+  var rand = Math.random();
+  if (rand < 0.03) {
+    var ssrPool = CARD_POOL.filter(function(c) { return c.rarity === 'SSR' || c.rarity === '限定'; });
+    return ssrPool[Math.floor(Math.random() * ssrPool.length)];
+  } else if (rand < 0.07) {
+    var srPool = CARD_POOL.filter(function(c) { return c.rarity === 'SR'; });
+    return srPool[Math.floor(Math.random() * srPool.length)];
+  } else {
+    var r = Math.random();
+    var id;
+    if (r < 0.35) id = 'r1';
+    else if (r < 0.70) id = 'r2';
+    else if (r < 0.85) id = 'r3';
+    else id = 'r4';
+    return CARD_POOL.find(function(c) { return c.id === id; });
+  }
+}
+
+// Energy: each task = 100 points, all done bonus = 500
+var ENERGY_PER_TASK = 100;
+var ENERGY_ALL_DONE_BONUS = 500;
+var EXCHANGE_COST = 1500;
+
+function loadEnergyState() {
+  try {
+    totalEnergy = JSON.parse(localStorage.getItem("longchenchen_energy")) || 0;
+    drawsAvailable = JSON.parse(localStorage.getItem("longchenchen_draws")) || 0;
+    drawHistory = JSON.parse(localStorage.getItem("longchenchen_draw_history")) || [];
+    collection = JSON.parse(localStorage.getItem("longchenchen_collection")) || {};
+    var gridSave = JSON.parse(localStorage.getItem("longchenchen_draw_grid"));
+    if (gridSave && gridSave.length === 6) {
+      drawGridCards = gridSave.map(function(s) {
+        return {
+          card: s.cardId ? (CARD_POOL.find(function(c) { return c.id === s.cardId; }) || null) : null,
+          flipped: s.flipped,
+          animating: false
+        };
+      });
+    }
+  } catch(e) {}
+}
+
+function saveEnergyState() {
+  try {
+    localStorage.setItem("longchenchen_energy", JSON.stringify(totalEnergy));
+    localStorage.setItem("longchenchen_draws", JSON.stringify(drawsAvailable));
+    localStorage.setItem("longchenchen_draw_history", JSON.stringify(drawHistory));
+    localStorage.setItem("longchenchen_collection", JSON.stringify(collection));
+    var gridSave = drawGridCards.map(function(s) {
+      return { cardId: s.card ? s.card.id : null, flipped: s.flipped, animating: false };
+    });
+    localStorage.setItem("longchenchen_draw_grid", JSON.stringify(gridSave));
+  } catch(e) {}
+}
+
+function renderEnergyBar() {
+  document.getElementById("totalEnergyDisplay").textContent = "⚡ " + totalEnergy.toLocaleString();
+  document.getElementById("drawChancesDisplay").textContent = "🎴 " + drawsAvailable;
+  document.getElementById("drawChancesText").textContent = drawsAvailable;
+
+  // Today's energy: count today's checked tasks
+  var dk = dateKey(selectedDate);
+  var tasks = getTasksForDate(selectedDate);
+  var todayPts = 0;
+  var allDone = true;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      if (isChecked(dk, ci, ii)) {
+        todayPts += ENERGY_PER_TASK;
+      } else {
+        allDone = false;
+      }
+    }
+  }
+  if (allDone && tasks.length > 0) todayPts += ENERGY_ALL_DONE_BONUS;
+  document.getElementById("todayEnergyDisplay").textContent = "🔥 " + todayPts;
+
+  // Exchange button
+  var btn = document.getElementById("exchangeBtn");
+  if (totalEnergy < EXCHANGE_COST) {
+    btn.disabled = true;
+    btn.textContent = "⚡ 能量不足（需要 " + EXCHANGE_COST + " 能量）";
+  } else {
+    btn.disabled = false;
+    btn.textContent = "⚡ 消耗 " + EXCHANGE_COST + " 能量 → 兑换 1 次抽卡";
+  }
+}
+
+// Track which tasks have been counted for energy (prevent double-counting)
+function getEnergyKey(dateStr, catIdx, itemIdx) {
+  return dateStr + "_" + catIdx + "_" + itemIdx;
+}
+
+function addEnergy(amount, x, y) {
+  totalEnergy += amount;
+  saveEnergyState();
+  renderEnergyBar();
+
+  // Floating energy animation
+  if (x !== undefined && y !== undefined) {
+    var el = document.createElement("div");
+    el.className = "energy-gain";
+    el.textContent = "+" + amount + " ⚡";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(function() { el.remove(); }, 1200);
+  }
+}
+
+function exchangeDraw() {
+  if (totalEnergy < EXCHANGE_COST) {
+    showOrbTip("能量不足！", 2000);
+    return;
+  }
+  totalEnergy -= EXCHANGE_COST;
+  drawsAvailable += 1;
+  saveEnergyState();
+  renderEnergyBar();
+  showOrbTip("消耗 " + EXCHANGE_COST + " 能量，获得 1 次抽卡！🎴", 3000);
+  popupAddMsg("ai", "🎴 兑换成功！你现在有 " + drawsAvailable + " 次抽卡机会，去翻牌吧！");
+}
+
+// Initialize 6-card grid
+function initDrawGrid() {
+  drawGridCards = [];
+  for (var i = 0; i < 6; i++) {
+    drawGridCards.push({ card: null, flipped: false, animating: false });
+  }
+  renderDrawGrid();
+}
+
+function renderDrawGrid() {
+  var grid = document.getElementById("drawGrid");
+  if (!grid) return;
+  var rarityStars = { 'SSR':'⭐⭐⭐', 'SR':'⭐⭐', 'R':'⭐', '限定':'🌟🌟🌟' };
+  var rarityLabels = { 'SSR':'传说级', 'SR':'稀有级', 'R':'普通级', '限定':'限定·海洋' };
+
+  var html = drawGridCards.map(function(slot, idx) {
+    var cardClass = 'draw-card' + (slot.flipped ? ' flipped' : '') + (slot.animating ? ' flipping' : '');
+    var frontFace = '<div class="draw-face draw-front" onclick="flipDrawCard(' + idx + ')">' +
+      '<div class="draw-icon">🎴</div>' +
+      '<div class="draw-text">点击翻牌</div>' +
+      '<div class="draw-sub">剩余' + drawsAvailable + '次</div>' +
+    '</div>';
+
+    var backContent = '';
+    var backBg = '';
+    if (slot.card && slot.flipped) {
+      var c = slot.card;
+      backContent = '<div class="card-emoji">' + c.emoji + '</div>' +
+        '<div class="card-name">' + c.name + '</div>' +
+        '<div class="card-rarity">' + c.rarity + ' · ' + (rarityLabels[c.rarity]||'') + '</div>' +
+        '<div class="card-energy">⚡ ' + c.energy.toLocaleString() + '</div>';
+      backBg = ' ' + c.cls;
+    } else {
+      backContent = '<div class="card-emoji">🎴</div><div class="card-name">权益卡</div><div class="card-rarity">点击翻牌</div>';
+      backBg = '';
+    }
+    var backFace = '<div class="draw-face draw-back' + backBg + '">' + backContent + '</div>';
+
+    return '<div class="draw-cell"><div class="' + cardClass + '" id="drawCard_' + idx + '">' + frontFace + backFace + '</div></div>';
+  }).join('');
+
+  grid.innerHTML = html;
+}
+
+function flipDrawCard(idx) {
+  if (drawGridCards[idx].flipped || drawGridCards[idx].animating) return;
+  if (drawsAvailable <= 0) {
+    showOrbTip("没有抽卡次数了！先兑换吧～", 2500);
+    return;
+  }
+
+  drawsAvailable--;
+  saveEnergyState();
+  renderEnergyBar();
+
+  // Draw card by weight
+  var reward = weightedDrawCard();
+  drawHistory.unshift({ emoji: reward.emoji, name: reward.name, rarity: reward.rarity, time: Date.now() });
+  if (drawHistory.length > 20) drawHistory.pop();
+
+  // Add to collection
+  collection[reward.id] = (collection[reward.id] || 0) + 1;
+  saveEnergyState();
+
+  // Flip animation
+  drawGridCards[idx].card = reward;
+  drawGridCards[idx].flipped = true;
+  drawGridCards[idx].animating = true;
+  renderDrawGrid();
+  renderCollection();
+  renderDrawHistory();
+
+  // Show result modal
+  setTimeout(function() {
+    showDrawResult(reward);
+  }, 400);
+
+  renderEnergyBar();
+
+  // Reset card after 2.5s
+  setTimeout(function() {
+    drawGridCards[idx].animating = false;
+    drawGridCards[idx].flipped = false;
+    drawGridCards[idx].card = null;
+    renderDrawGrid();
+    saveEnergyState();
+  }, 2500);
+}
+
+function showDrawResult(card) {
+  var rarityColors = { 'SSR':'#D50000', 'SR':'#1565C0', 'R':'#E64A19', '限定':'#FF8F00' };
+  document.getElementById("modalEmoji").textContent = card.emoji;
+  document.getElementById("modalName").textContent = card.name;
+  document.getElementById("modalName").style.color = rarityColors[card.rarity] || '#333';
+  document.getElementById("modalRarity").textContent = card.rarity + ' ' + card.stars;
+  document.getElementById("modalRarity").style.color = rarityColors[card.rarity] || '#333';
+  document.getElementById("modalDesc").textContent = card.desc;
+  document.getElementById("modalEnergy").textContent = "⚡ " + card.energy.toLocaleString() + " 能量值";
+  document.getElementById("drawModal").classList.add("show");
+
+  // Celebration for SR+
+  if (card.rarity === 'SSR' || card.rarity === '限定') {
+    triggerCelebration();
+    popupAddMsg("ai", "🎉🎉🎉 天哪！恭喜抽到 " + card.rarity + " 级「" + card.name + "」！太幸运了！🌟");
+  } else if (card.rarity === 'SR') {
+    popupAddMsg("ai", "🎉 恭喜抽到 SR 级「" + card.name + "」！不错哦！");
+  }
+}
+
+function closeDrawModal() {
+  document.getElementById("drawModal").classList.remove("show");
+}
+
+function renderCollection() {
+  var grid = document.getElementById("collectionGrid");
+  if (!grid) return;
+  var html = "";
+  for (var i = 0; i < CARD_POOL.length; i++) {
+    var c = CARD_POOL[i];
+    var count = collection[c.id] || 0;
+    if (count > 0) {
+      html += '<div class="coll-card ' + c.cls + '">' +
+        '<div class="coll-emoji">' + c.emoji + '</div>' +
+        '<div class="coll-name">' + c.name + '</div>' +
+        '<div class="coll-count">×' + count + '</div>' +
+      '</div>';
+    } else {
+      html += '<div class="coll-card locked">' +
+        '<div class="coll-emoji">❓</div>' +
+        '<div class="coll-name">未获得</div>' +
+      '</div>';
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function renderDrawHistory() {
+  var el = document.getElementById("drawHistory");
+  if (!el) return;
+  if (drawHistory.length === 0) {
+    el.innerHTML = '<div style="text-align:center;color:#ccc;">还没有抽卡记录哦～</div>';
+    return;
+  }
+  var rarityEmoji = { 'SSR':'🔴', 'SR':'🔵', 'R':'🟡', '限定':'🌟' };
+  var html = "";
+  for (var i = 0; i < drawHistory.length; i++) {
+    var h = drawHistory[i];
+    var time = new Date(h.time);
+    var timeStr = (time.getMonth()+1) + "/" + time.getDate() + " " + time.getHours() + ":" + String(time.getMinutes()).padStart(2,"0");
+    html += '<div class="draw-history-item">' + (rarityEmoji[h.rarity]||'⭐') + ' ' + h.emoji + ' ' + h.name + ' <span style="color:#ccc;">' + timeStr + '</span></div>';
+  }
+  el.innerHTML = html;
+}
+
+// Track energy awarded per task per date (prevent double counting)
+var energyAwarded = {};
+
+function loadEnergyAwarded() {
+  try {
+    energyAwarded = JSON.parse(localStorage.getItem("longchenchen_energy_awarded")) || {};
+  } catch(e) {}
+}
+
+function saveEnergyAwarded() {
+  try {
+    localStorage.setItem("longchenchen_energy_awarded", JSON.stringify(energyAwarded));
+  } catch(e) {}
+}
+
+function checkAndAwardEnergy(catIdx, itemIdx) {
+  var dk = dateKey(selectedDate);
+  var key = getEnergyKey(dk, catIdx, itemIdx);
+  if (energyAwarded[key]) return; // Already awarded
+
+  energyAwarded[key] = true;
+  saveEnergyAwarded();
+
+  // Get click position for animation
+  var x = window.innerWidth / 2;
+  var y = window.innerHeight / 2;
+  addEnergy(ENERGY_PER_TASK, x, y);
+
+  // Check all done bonus
+  var tasks = getTasksForDate(selectedDate);
+  var allDone = true;
+  for (var ci = 0; ci < tasks.length; ci++) {
+    for (var ii = 0; ii < tasks[ci].items.length; ii++) {
+      if (!isChecked(dk, ci, ii)) { allDone = false; break; }
+    }
+    if (!allDone) break;
+  }
+  if (allDone) {
+    var bonusKey = dk + "_all_bonus";
+    if (!energyAwarded[bonusKey]) {
+      energyAwarded[bonusKey] = true;
+      saveEnergyAwarded();
+      addEnergy(ENERGY_ALL_DONE_BONUS, x, y - 30);
+      showOrbTip("🎉 全部完成！+" + ENERGY_ALL_DONE_BONUS + " 能量奖励！", 4000);
+    }
+  }
+}
+
+// Remove energy when unchecking
+function removeEnergyForTask(catIdx, itemIdx) {
+  var dk = dateKey(selectedDate);
+  var key = getEnergyKey(dk, catIdx, itemIdx);
+  if (energyAwarded[key]) {
+    delete energyAwarded[key];
+    saveEnergyAwarded();
+    totalEnergy = Math.max(0, totalEnergy - ENERGY_PER_TASK);
+    saveEnergyState();
+    renderEnergyBar();
+  }
+  // Also remove all-done bonus if it was awarded
+  var bonusKey = dk + "_all_bonus";
+  if (energyAwarded[bonusKey]) {
+    delete energyAwarded[bonusKey];
+    saveEnergyAwarded();
+    totalEnergy = Math.max(0, totalEnergy - ENERGY_ALL_DONE_BONUS);
+    saveEnergyState();
+    renderEnergyBar();
+  }
+}
+
+// ===== Init =====
+initBackground();
+loadState();
+loadEnergyState();
+loadEnergyAwarded();
+if (!loadOrbPosition()) initOrbPosition();
+if (drawGridCards.length === 0) initDrawGrid();
+renderAll();
+renderEnergyBar();
+renderDrawGrid();
+renderCollection();
+renderDrawHistory();
+popupAddMsg("ai", "你好呀龙宸宸！我是你的AI学习小助手 🦞\n完成一项任务打个勾，获得能量！\n攒够能量可以抽卡哦～🎴\n点我可以随时问问题，拖动我可以移动位置！");
+</script>
+
+</body>
+</html>
