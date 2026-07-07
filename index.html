@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; frame-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';"><script>(function(){try{void sessionStorage}catch(e){var n={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperties(window,{localStorage:{value:n,writable:false,configurable:false},sessionStorage:{value:n,writable:false,configurable:false}})}catch(e2){window.localStorage=n;window.sessionStorage=n}}})();</script>
+<head><script>(function(){function testLS(){try{localStorage.setItem("_ls_test_","1");localStorage.removeItem("_ls_test_");return true}catch(e){return false}}if(!testLS()){window._lsBroken=true;var n={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperties(window,{localStorage:{value:n,writable:false,configurable:false},sessionStorage:{value:n,writable:false,configurable:false}})}catch(e2){window.localStorage=n;window.sessionStorage=n}else{window._lsBroken=false}}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>龙宸宸的计划表</title>
@@ -1003,6 +1003,8 @@ body {
 
 <!-- ===== Celebration Overlay ===== -->
 <div class="celebrate" id="celebrate"></div>
+<div id="saveToast" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(76,175,80,0.9);color:#fff;padding:6px 16px;border-radius:20px;font-size:13px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;">✓ 已保存</div>
+<div id="lsWarning" style="display:none;position:fixed;top:0;left:0;right:0;background:#ff5252;color:#fff;padding:12px 16px;font-size:14px;z-index:9999;text-align:center;cursor:pointer;" onclick="this.style.display='none'">⚠️ 浏览器不支持本地保存，打勾数据不会保留！请使用在线网址打开：<a href="https://longnv666.github.io/longchenchen-plan/" style="color:#fff;text-decoration:underline;">longnv666.github.io</a></div>
 
 <div class="container">
   <div class="header">
@@ -1311,7 +1313,15 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem("longchenchen_checklist_v3", JSON.stringify(checkState));
+    showSaveToast();
   } catch(e) {}
+}
+
+function showSaveToast() {
+  var t = document.getElementById("saveToast");
+  if (!t) return;
+  t.style.opacity = "1";
+  setTimeout(function(){ t.style.opacity = "0"; }, 1200);
 }
 
 function getItemKey(catIdx, itemIdx) { return catIdx + "-" + itemIdx; }
@@ -2029,6 +2039,7 @@ function saveEnergyState() {
     localStorage.setItem("longchenchen_draws", JSON.stringify(drawsAvailable));
     localStorage.setItem("longchenchen_draw_history", JSON.stringify(drawHistory));
     localStorage.setItem("longchenchen_collection", JSON.stringify(collection));
+    showSaveToast();
     var gridSave = drawGridCards.map(function(s) {
       return { cardId: s.card ? s.card.id : null, flipped: s.flipped, animating: false };
     });
@@ -2330,6 +2341,10 @@ function removeEnergyForTask(catIdx, itemIdx) {
 
 // ===== Init =====
 initBackground();
+if (window._lsBroken) {
+  var w = document.getElementById("lsWarning");
+  if (w) w.style.display = "block";
+}
 loadState();
 loadEnergyState();
 loadEnergyAwarded();
